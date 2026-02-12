@@ -43,9 +43,9 @@ const filterByPriority = (priority: 1 | 2 | 3): Task[] => {
 };
 
 // --- Test it ---
-createTask('Task 1', 1);
-createTask('Task 2', 2);
-createTask('Task 3', 3);
+createTask(`Task ${Math.floor(Math.random() * 1000)}`, 1);
+createTask(`Task ${Math.floor(Math.random() * 1000)}`, 2);
+createTask(`Task ${Math.floor(Math.random() * 1000)}`, 3);
 
 console.log('All tasks:', listTasks());
 console.log('Priority 1:', filterByPriority(1));
