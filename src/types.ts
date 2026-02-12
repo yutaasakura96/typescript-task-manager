@@ -1,4 +1,4 @@
-interface Task {
+export interface Task {
   readonly id: number;
   name: string;
   priority: 1 | 2 | 3;
@@ -8,4 +8,4 @@ interface Task {
   status: TaskStatus;
 }
 
-type TaskStatus = 'pending' | 'in-progress' | 'completed';
+export type TaskStatus = 'pending' | 'in-progress' | 'completed';
