@@ -1,0 +1,12 @@
+import type { Task, TaskStatus } from './types.js';
+declare const saveTasks: (tasks: Task[]) => void;
+declare const loadTasks: () => Task[];
+declare const findTaskOrThrow: (tasks: Task[], id: number) => Task;
+declare const createTask: (name: string, priority: 1 | 2 | 3) => Task;
+declare const updateTask: (id: number, updates: Partial<Omit<Task, "id" | "createdAt">>) => Task;
+declare const deleteTask: (id: number) => boolean;
+declare const toggleComplete: (id: number) => Task;
+declare const listTasks: () => Task[];
+declare const getTasksByStatus: (status: TaskStatus) => Task[];
+declare const filterByPriority: (priority: 1 | 2 | 3) => Task[];
+export { createTask, deleteTask, filterByPriority, findTaskOrThrow, getTasksByStatus, listTasks, loadTasks, saveTasks, toggleComplete, updateTask, };

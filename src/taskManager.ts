@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { Task, TaskStatus } from './types.js';
+import type { Task, TaskStatus } from './types';
 
 const FILE_PATH = './tasks.json';
 
@@ -80,4 +80,17 @@ const getTasksByStatus = (status: TaskStatus): Task[] => {
 
 const filterByPriority = (priority: 1 | 2 | 3): Task[] => {
   return loadTasks().filter((task) => task.priority === priority);
+};
+
+export {
+  createTask,
+  deleteTask,
+  filterByPriority,
+  findTaskOrThrow,
+  getTasksByStatus,
+  listTasks,
+  loadTasks,
+  saveTasks,
+  toggleComplete,
+  updateTask,
 };
