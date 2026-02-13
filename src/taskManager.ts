@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { Task } from './types.js';
+import type { Task, TaskStatus } from './types.js';
 
 const FILE_PATH = './tasks.json';
 
@@ -11,12 +11,22 @@ const loadTasks = (): Task[] => {
   try {
     const data = readFileSync(FILE_PATH, 'utf-8');
     return JSON.parse(data) as Task[];
-  } catch (error) {
+  } catch {
     return [];
   }
 };
 
+const findTaskOrThrow = (tasks: Task[], id: number): Task => {
+  const task = tasks.find((t) => t.id === id);
+  if (!task) {
+    throw new Error(`Task with id ${id} not found`);
+  }
+  return task;
+};
+
 const createTask = (name: string, priority: 1 | 2 | 3): Task => {
+  const tasks = loadTasks();
+
   const newTask: Task = {
     id: Date.now(),
     name,
@@ -26,26 +36,48 @@ const createTask = (name: string, priority: 1 | 2 | 3): Task => {
     status: 'pending',
   };
 
-  const tasks = loadTasks();
   tasks.push(newTask);
   saveTasks(tasks);
-
   return newTask;
+};
+
+const updateTask = (id: number, updates: Partial<Omit<Task, 'id' | 'createdAt'>>): Task => {
+  const tasks = loadTasks();
+  const task = findTaskOrThrow(tasks, id);
+  Object.assign(task, updates);
+  saveTasks(tasks);
+  return task;
+};
+
+const deleteTask = (id: number): boolean => {
+  const tasks = loadTasks();
+  const updatedTasks = tasks.filter((t) => t.id !== id);
+
+  if (updatedTasks.length === tasks.length) {
+    return false;
+  }
+
+  saveTasks(updatedTasks);
+  return true;
+};
+
+const toggleComplete = (id: number): Task => {
+  const tasks = loadTasks();
+  const task = findTaskOrThrow(tasks, id);
+  task.isComplete = !task.isComplete;
+  task.status = task.isComplete ? 'completed' : 'pending';
+  saveTasks(tasks);
+  return task;
 };
 
 const listTasks = (): Task[] => {
   return loadTasks();
 };
 
-const filterByPriority = (priority: 1 | 2 | 3): Task[] => {
-  const tasks = loadTasks();
-  return tasks.filter((task) => task.priority === priority);
+const getTasksByStatus = (status: TaskStatus): Task[] => {
+  return loadTasks().filter((task) => task.status === status);
 };
 
-// --- Test it ---
-createTask(`Task ${Math.floor(Math.random() * 1000)}`, 1);
-createTask(`Task ${Math.floor(Math.random() * 1000)}`, 2);
-createTask(`Task ${Math.floor(Math.random() * 1000)}`, 3);
-
-console.log('All tasks:', listTasks());
-console.log('Priority 1:', filterByPriority(1));
+const filterByPriority = (priority: 1 | 2 | 3): Task[] => {
+  return loadTasks().filter((task) => task.priority === priority);
+};
