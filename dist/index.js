@@ -1,8 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const taskManager_1 = require("./taskManager");
-console.log(process.argv);
 const command = process.argv[2];
+const isValidPriority = (value) => {
+    return value === 1 || value === 2 || value === 3;
+};
 switch (command) {
     case 'add': {
         const taskName = process.argv[3];
@@ -13,7 +15,7 @@ switch (command) {
             break;
         }
         const priority = parseInt(priorityStr, 10);
-        if (priority !== 1 && priority !== 2 && priority !== 3) {
+        if (!isValidPriority(priority)) {
             console.log('Priority must be 1, 2, or 3');
             break;
         }

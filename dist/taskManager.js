@@ -3,6 +3,24 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.updateTask = exports.toggleComplete = exports.saveTasks = exports.loadTasks = exports.listTasks = exports.getTasksByStatus = exports.findTaskOrThrow = exports.filterByPriority = exports.deleteTask = exports.createTask = void 0;
 const node_fs_1 = require("node:fs");
 const FILE_PATH = './tasks.json';
+const isValidTask = (task) => {
+    if (typeof task !== 'object' || task === null)
+        return false;
+    const t = task;
+    if (typeof t.id !== 'number' ||
+        typeof t.name !== 'string' ||
+        (t.priority !== 1 && t.priority !== 2 && t.priority !== 3) ||
+        typeof t.isComplete !== 'boolean' ||
+        (typeof t.createdAt !== 'string' && !(t.createdAt instanceof Date)) ||
+        typeof t.status !== 'string') {
+        return false;
+    }
+    const validStatuses = ['pending', 'in-progress', 'completed'];
+    if (!validStatuses.includes(t.status)) {
+        return false;
+    }
+    return true;
+};
 const saveTasks = (tasks) => {
     (0, node_fs_1.writeFileSync)(FILE_PATH, JSON.stringify(tasks, null, 2), 'utf-8');
 };
@@ -10,7 +28,12 @@ exports.saveTasks = saveTasks;
 const loadTasks = () => {
     try {
         const data = (0, node_fs_1.readFileSync)(FILE_PATH, 'utf-8');
-        return JSON.parse(data);
+        const parsed = JSON.parse(data);
+        if (!Array.isArray(parsed)) {
+            return [];
+        }
+        // Validate each task and filter out invalid ones
+        return parsed.filter(isValidTask);
     }
     catch {
         return [];

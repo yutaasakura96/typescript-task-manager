@@ -1,8 +1,10 @@
 import { createTask, deleteTask, listTasks, toggleComplete } from './taskManager';
 
-console.log(process.argv);
-
 const command = process.argv[2];
+
+const isValidPriority = (value: unknown): value is 1 | 2 | 3 => {
+  return value === 1 || value === 2 || value === 3;
+};
 
 switch (command) {
   case 'add': {
@@ -17,12 +19,12 @@ switch (command) {
 
     const priority = parseInt(priorityStr, 10);
 
-    if (priority !== 1 && priority !== 2 && priority !== 3) {
+    if (!isValidPriority(priority)) {
       console.log('Priority must be 1, 2, or 3');
       break;
     }
 
-    const newTask = createTask(taskName, priority as 1 | 2 | 3);
+    const newTask = createTask(taskName, priority);
     console.log(`✓ Task created: "${newTask.name}" (Priority: ${newTask.priority})`);
     break;
   }
