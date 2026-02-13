@@ -1,4 +1,4 @@
-import type { Task, TaskStatus } from './types.js';
+import type { Task, TaskStatus } from './types';
 declare const saveTasks: (tasks: Task[]) => void;
 declare const loadTasks: () => Task[];
 declare const findTaskOrThrow: (tasks: Task[], id: number) => Task;
