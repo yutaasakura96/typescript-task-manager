@@ -38,3 +38,19 @@ const strings = ["a", "b", "c"];
 // @ts-expect-error
 const err = getById(strings, 1); // Error! string does not have an id property
 */
+
+interface ApiResponse<T> {
+  data: T;
+  success: boolean;
+  error?: string;
+}
+
+type TaskResponse = ApiResponse<Task>;
+type TaskListResponse = ApiResponse<Task[]>;
+
+const wrapResponse = <T>(value: T): ApiResponse<T> => {
+  return {
+    data: value,
+    success: true,
+  };
+};
