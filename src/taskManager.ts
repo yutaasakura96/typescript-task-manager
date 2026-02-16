@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { Task, TaskStatus } from './types/types';
+import type { TaskWithoutId, TasksByPriority } from './types/utility-types';
 
 const FILE_PATH = './tasks.json';
 
@@ -55,13 +56,12 @@ const findTaskOrThrow = (tasks: Task[], id: number): Task => {
   return task;
 };
 
-const createTask = (name: string, priority: 1 | 2 | 3): Task => {
+const createTask = (taskInput: TaskWithoutId): Task => {
   const tasks = loadTasks();
 
   const newTask: Task = {
     id: Date.now(),
-    name,
-    priority,
+    ...taskInput,
     isComplete: false,
     createdAt: new Date(),
     status: 'pending',
@@ -111,6 +111,16 @@ const getTasksByStatus = (status: TaskStatus): Task[] => {
 
 const filterByPriority = (priority: 1 | 2 | 3): Task[] => {
   return loadTasks().filter((task) => task.priority === priority);
+};
+
+const groupByPriority = (tasks: Task[]): TasksByPriority => {
+  return tasks.reduce<TasksByPriority>(
+    (acc, task) => {
+      acc[task.priority].push(task);
+      return acc;
+    },
+    { 1: [], 2: [], 3: [] },
+  );
 };
 
 export {
