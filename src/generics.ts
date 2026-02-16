@@ -1,0 +1,40 @@
+const getFirstItemNumber = (arr: number[]): number => {
+  return arr[0];
+};
+
+const getFirstItemStrings = (strings: string[]) => {
+  return strings[0];
+};
+
+const getFirstItem = <T>(arr: T[]): T => {
+  return arr[0];
+};
+
+const getById = <T extends { id: number }>(arr: T[], id: number): T | undefined => {
+  return arr.find((item) => item.id === id);
+};
+
+/*
+// Example/test:
+
+type Task = {
+  id: number;
+  name: string;
+  priority: number;
+  isComplete: boolean;
+  createdAt: string;
+  status: string;
+};
+
+// A sample array, e.g. imported from tasks.json
+const tasks: Task[] = [
+  { id: 1, name: "Example 1", priority: 1, isComplete: false, createdAt: "", status: "pending" },
+  { id: 2, name: "Example 2", priority: 2, isComplete: true, createdAt: "", status: "done" },
+];
+
+const found = getById(tasks, 1); // Works!
+
+const strings = ["a", "b", "c"];
+// @ts-expect-error
+const err = getById(strings, 1); // Error! string does not have an id property
+*/
