@@ -1,5 +1,5 @@
-import { createTask, deleteTask, listTasks, toggleComplete, updateTask } from './taskManager';
 import chalk from 'chalk';
+import { createTask, deleteTask, listTasks, toggleComplete, updateTask } from './taskManager';
 
 const command = process.argv[2];
 
@@ -33,7 +33,9 @@ switch (command) {
       status: 'pending',
     });
     const priorityColor = priority === 1 ? chalk.green : priority === 2 ? chalk.yellow : chalk.red;
-    console.log(`✓ Task created: ${chalk.bold(newTask.name)} (Priority: ${priorityColor(newTask.priority)})`);
+    console.log(
+      `✓ Task created: ${chalk.bold(newTask.name)} (Priority: ${priorityColor(newTask.priority)})`,
+    );
     break;
   }
 
@@ -49,9 +51,10 @@ switch (command) {
     tasks.forEach((task) => {
       const status = task.isComplete ? '✓' : '○';
       const priorityLabel = task.priority === 1 ? 'HIGH' : task.priority === 2 ? 'MED' : 'LOW';
-      const priorityColor = task.priority === 1 ? chalk.green : task.priority === 2 ? chalk.yellow : chalk.red;
+      const priorityColor =
+        task.priority === 1 ? chalk.green : task.priority === 2 ? chalk.yellow : chalk.red;
       const taskName = chalk.bold(task.name);
-      
+
       const output = `${status} [${task.id}] ${taskName} (Priority: ${priorityColor(priorityLabel)})`;
       console.log(task.isComplete ? chalk.dim(output) : output);
     });
