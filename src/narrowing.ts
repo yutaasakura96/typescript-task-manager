@@ -17,20 +17,25 @@ const processDate = (value: Date | string): string => {
 };
 
 const isTask = (value: unknown): value is Task => {
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    'id' in value &&
-    'name' in value &&
-    'isComplete' in value &&
-    typeof (value as any).id === 'string' &&
-    typeof (value as any).name === 'string' &&
-    typeof (value as any).isComplete === 'boolean'
-  ) {
-    return true;
+  if (typeof value !== 'object' || value === null) {
+    return false;
   }
 
-  return false;
+  const obj = value as Record<string, unknown>;
+
+  return (
+    'id' in obj &&
+    'name' in obj &&
+    'isComplete' in obj &&
+    'priority' in obj &&
+    'status' in obj &&
+    'createdAt' in obj &&
+    typeof obj.id === 'string' &&
+    typeof obj.name === 'string' &&
+    typeof obj.isComplete === 'boolean' &&
+    (obj.priority === 1 || obj.priority === 2 || obj.priority === 3) &&
+    (obj.status === 'pending' || obj.status === 'in-progress' || obj.status === 'completed')
+  );
 };
 
 export { isTask, printTaskInfo, processDate };

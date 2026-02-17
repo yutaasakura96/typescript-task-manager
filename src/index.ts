@@ -33,18 +33,19 @@ const main = async (): Promise<void> => {
         break;
       }
 
-      try {
-        const newTask = await createTask({
-          name: taskName,
-          priority: priority,
-        });
+      const result = await createTask({
+        name: taskName,
+        priority: priority,
+      });
+
+      if (result.status === 'success') {
         const priorityColor =
           priority === 1 ? chalk.green : priority === 2 ? chalk.yellow : chalk.red;
         console.log(
-          `✓ Task created: ${chalk.bold(newTask.name)} (Priority: ${priorityColor(newTask.priority)})`,
+          `✓ Task created: ${chalk.bold(result.data.name)} (Priority: ${priorityColor(result.data.priority)})`,
         );
-      } catch (error) {
-        console.log(`Error: ${getErrorMessage(error)}`);
+      } else {
+        console.log(`Error: ${result.message}`);
       }
       break;
     }
@@ -80,12 +81,13 @@ const main = async (): Promise<void> => {
         break;
       }
 
-      try {
-        const updatedTask = await toggleComplete(id);
-        const status = updatedTask.isComplete ? 'completed' : 'incomplete';
-        console.log(`✓ Task ${chalk.bold(updatedTask.name)} marked as ${status}`);
-      } catch (error) {
-        console.log(`Error: ${getErrorMessage(error)}`);
+      const result = await toggleComplete(id);
+
+      if (result.status === 'success') {
+        const status = result.data.isComplete ? 'completed' : 'incomplete';
+        console.log(`✓ Task ${chalk.bold(result.data.name)} marked as ${status}`);
+      } else {
+        console.log(`Error: ${result.message}`);
       }
       break;
     }

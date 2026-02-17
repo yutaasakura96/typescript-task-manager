@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { v4 as uuidv4 } from 'uuid';
 import { isTask } from './narrowing';
 import type { Task, TaskResult, TaskStatus } from './types/types';
-import type { TasksByPriority } from './types/utility-types';
+import type { TasksByPriority, TaskInput, TaskUpdateInput } from './types/utility-types';
 
 const FILE_PATH = process.env.TASKS_FILE_PATH || './tasks.json';
 
@@ -51,7 +51,7 @@ const findTaskOrThrow = (tasks: Task[], id: string): Task => {
   return task;
 };
 
-const createTask = async (taskInput: Pick<Task, 'name' | 'priority'>): Promise<Task> => {
+const createTask = async (taskInput: TaskInput): Promise<TaskResult> => {
   try {
     const tasks = await loadTasks();
 
@@ -65,17 +65,19 @@ const createTask = async (taskInput: Pick<Task, 'name' | 'priority'>): Promise<T
 
     tasks.push(newTask);
     await saveTasks(tasks);
-    return newTask;
+    return {
+      status: 'success',
+      data: newTask,
+    };
   } catch (error) {
-    const message = getErrorMessage(error);
-    throw new Error(`Failed to create task: ${message}`);
+    return {
+      status: 'error',
+      message: getErrorMessage(error),
+    };
   }
 };
 
-const updateTask = async (
-  id: string,
-  updates: Partial<Omit<Task, 'id' | 'createdAt'>>,
-): Promise<TaskResult> => {
+const updateTask = async (id: string, updates: TaskUpdateInput): Promise<TaskResult> => {
   try {
     const tasks = await loadTasks();
     const task = findTaskOrThrow(tasks, id);
@@ -120,17 +122,22 @@ const deleteTask = async (id: string): Promise<TaskResult> => {
   }
 };
 
-const toggleComplete = async (id: string): Promise<Task> => {
+const toggleComplete = async (id: string): Promise<TaskResult> => {
   try {
     const tasks = await loadTasks();
     const task = findTaskOrThrow(tasks, id);
     task.isComplete = !task.isComplete;
     task.status = task.isComplete ? 'completed' : 'pending';
     await saveTasks(tasks);
-    return task;
+    return {
+      status: 'success',
+      data: task,
+    };
   } catch (error) {
-    const message = getErrorMessage(error);
-    throw new Error(`Failed to toggle task completion: ${message}`);
+    return {
+      status: 'error',
+      message: getErrorMessage(error),
+    };
   }
 };
 
