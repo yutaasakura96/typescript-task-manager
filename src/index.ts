@@ -1,4 +1,4 @@
-import { createTask, deleteTask, listTasks, toggleComplete } from './taskManager';
+import { createTask, deleteTask, listTasks, toggleComplete, updateTask } from './taskManager';
 
 const command = process.argv[2];
 
@@ -83,11 +83,34 @@ switch (command) {
 
     const id = parseInt(idStr, 10);
 
-    const success = deleteTask(id);
-    if (success) {
-      console.log(`✓ Task ${id} deleted`);
+    const result = deleteTask(id);
+
+    if (result.status === 'success') {
+      console.log(`✓ Task "${result.data.name}" (${id}) deleted`);
     } else {
-      console.log(`Error: Task with id ${id} not found`);
+      console.log(`Error: ${result.message}`);
+    }
+    break;
+  }
+
+  case 'update': {
+    const idStr = process.argv[3];
+    const newName = process.argv[4];
+
+    if (!idStr || !newName) {
+      console.log('Usage: update <task-id> <new-name>');
+      break;
+    }
+
+    const id = parseInt(idStr, 10);
+
+    const result = updateTask(id, { name: newName });
+
+    // Use discriminated union to narrow the type
+    if (result.status === 'success') {
+      console.log(`✓ Task updated: "${result.data.name}"`);
+    } else {
+      console.log(`Error: ${result.message}`);
     }
     break;
   }
@@ -98,6 +121,7 @@ switch (command) {
     console.log('  add <task-name> <priority>  - Add a new task (priority: 1=high, 2=med, 3=low)');
     console.log('  list                        - List all tasks');
     console.log('  complete <task-id>          - Toggle task completion status');
+    console.log('  update <task-id> <new-name> - Update a task name');
     console.log('  delete <task-id>            - Delete a task');
     break;
 }

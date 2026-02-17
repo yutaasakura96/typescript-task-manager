@@ -9,3 +9,14 @@ export interface Task {
 }
 
 export type TaskStatus = 'pending' | 'in-progress' | 'completed';
+export interface SuccessResult {
+  status: 'success';
+  data: Task;
+}
+
+export interface ErrorResult {
+  status: 'error';
+  message: string;
+}
+
+export type TaskResult = SuccessResult | ErrorResult;

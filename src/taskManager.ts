@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { Task, TaskStatus } from './types/types';
+import type { Task, TaskStatus, TaskResult } from './types/types';
 import type { TaskWithoutId, TasksByPriority } from './types/utility-types';
 import { isTask } from './narrowing';
 
@@ -49,24 +49,42 @@ const createTask = (taskInput: TaskWithoutId): Task => {
   return newTask;
 };
 
-const updateTask = (id: number, updates: Partial<Omit<Task, 'id' | 'createdAt'>>): Task => {
-  const tasks = loadTasks();
-  const task = findTaskOrThrow(tasks, id);
-  Object.assign(task, updates);
-  saveTasks(tasks);
-  return task;
+const updateTask = (id: number, updates: Partial<Omit<Task, 'id' | 'createdAt'>>): TaskResult => {
+  try {
+    const tasks = loadTasks();
+    const task = findTaskOrThrow(tasks, id);
+    Object.assign(task, updates);
+    saveTasks(tasks);
+    return {
+      status: 'success',
+      data: task,
+    };
+  } catch (error) {
+    return {
+      status: 'error',
+      message: error instanceof Error ? error.message : 'Unknown error occurred',
+    };
+  }
 };
 
-const deleteTask = (id: number): boolean => {
+const deleteTask = (id: number): TaskResult => {
   const tasks = loadTasks();
-  const updatedTasks = tasks.filter((t) => t.id !== id);
+  const task = tasks.find((t) => t.id === id);
 
-  if (updatedTasks.length === tasks.length) {
-    return false;
+  if (!task) {
+    return {
+      status: 'error',
+      message: `Task with id ${id} not found`,
+    };
   }
 
+  const updatedTasks = tasks.filter((t) => t.id !== id);
   saveTasks(updatedTasks);
-  return true;
+  
+  return {
+    status: 'success',
+    data: task,
+  };
 };
 
 const toggleComplete = (id: number): Task => {
