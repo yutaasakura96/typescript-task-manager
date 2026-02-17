@@ -1,5 +1,5 @@
 export interface Task {
-  readonly id: number;
+  readonly id: string;
   name: string;
   priority: 1 | 2 | 3;
   isComplete: boolean;

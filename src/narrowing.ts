@@ -23,7 +23,7 @@ const isTask = (value: unknown): value is Task => {
     'id' in value &&
     'name' in value &&
     'isComplete' in value &&
-    typeof (value as any).id === 'number' &&
+    typeof (value as any).id === 'string' &&
     typeof (value as any).name === 'string' &&
     typeof (value as any).isComplete === 'boolean'
   ) {

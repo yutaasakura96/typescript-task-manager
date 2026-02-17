@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { v4 as uuidv4 } from 'uuid';
 import type { Task, TaskStatus, TaskResult } from './types/types';
 import type { TaskWithoutId, TasksByPriority } from './types/utility-types';
 import { isTask } from './narrowing';
@@ -25,7 +26,7 @@ const loadTasks = (): Task[] => {
   }
 };
 
-const findTaskOrThrow = (tasks: Task[], id: number): Task => {
+const findTaskOrThrow = (tasks: Task[], id: string): Task => {
   const task = tasks.find((t) => t.id === id);
   if (!task) {
     throw new Error(`Task with id ${id} not found`);
@@ -37,7 +38,7 @@ const createTask = (taskInput: TaskWithoutId): Task => {
   const tasks = loadTasks();
 
   const newTask: Task = {
-    id: Date.now(),
+    id: uuidv4(),
     ...taskInput,
     isComplete: false,
     createdAt: new Date(),
@@ -49,7 +50,7 @@ const createTask = (taskInput: TaskWithoutId): Task => {
   return newTask;
 };
 
-const updateTask = (id: number, updates: Partial<Omit<Task, 'id' | 'createdAt'>>): TaskResult => {
+const updateTask = (id: string, updates: Partial<Omit<Task, 'id' | 'createdAt'>>): TaskResult => {
   try {
     const tasks = loadTasks();
     const task = findTaskOrThrow(tasks, id);
@@ -67,7 +68,7 @@ const updateTask = (id: number, updates: Partial<Omit<Task, 'id' | 'createdAt'>>
   }
 };
 
-const deleteTask = (id: number): TaskResult => {
+const deleteTask = (id: string): TaskResult => {
   const tasks = loadTasks();
   const task = tasks.find((t) => t.id === id);
 
@@ -87,7 +88,7 @@ const deleteTask = (id: number): TaskResult => {
   };
 };
 
-const toggleComplete = (id: number): Task => {
+const toggleComplete = (id: string): Task => {
   const tasks = loadTasks();
   const task = findTaskOrThrow(tasks, id);
   task.isComplete = !task.isComplete;

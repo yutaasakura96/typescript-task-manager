@@ -1,4 +1,5 @@
 import { createTask, deleteTask, listTasks, toggleComplete, updateTask } from './taskManager';
+import chalk from 'chalk';
 
 const command = process.argv[2];
 
@@ -31,7 +32,8 @@ switch (command) {
       createdAt: new Date(),
       status: 'pending',
     });
-    console.log(`✓ Task created: "${newTask.name}" (Priority: ${newTask.priority})`);
+    const priorityColor = priority === 1 ? chalk.green : priority === 2 ? chalk.yellow : chalk.red;
+    console.log(`✓ Task created: ${chalk.bold(newTask.name)} (Priority: ${priorityColor(newTask.priority)})`);
     break;
   }
 
@@ -47,26 +49,28 @@ switch (command) {
     tasks.forEach((task) => {
       const status = task.isComplete ? '✓' : '○';
       const priorityLabel = task.priority === 1 ? 'HIGH' : task.priority === 2 ? 'MED' : 'LOW';
-      console.log(`${status} [${task.id}] ${task.name} (Priority: ${priorityLabel})`);
+      const priorityColor = task.priority === 1 ? chalk.green : task.priority === 2 ? chalk.yellow : chalk.red;
+      const taskName = chalk.bold(task.name);
+      
+      const output = `${status} [${task.id}] ${taskName} (Priority: ${priorityColor(priorityLabel)})`;
+      console.log(task.isComplete ? chalk.dim(output) : output);
     });
     console.log('');
     break;
   }
 
   case 'complete': {
-    const idStr = process.argv[3];
+    const id = process.argv[3];
 
-    if (!idStr) {
+    if (!id) {
       console.log('Usage: complete <task-id>');
       break;
     }
 
-    const id = parseInt(idStr, 10);
-
     try {
       const updatedTask = toggleComplete(id);
       const status = updatedTask.isComplete ? 'completed' : 'incomplete';
-      console.log(`✓ Task "${updatedTask.name}" marked as ${status}`);
+      console.log(`✓ Task ${chalk.bold(updatedTask.name)} marked as ${status}`);
     } catch (error) {
       console.log(`Error: ${(error as Error).message}`);
     }
@@ -74,19 +78,17 @@ switch (command) {
   }
 
   case 'delete': {
-    const idStr = process.argv[3];
+    const id = process.argv[3];
 
-    if (!idStr) {
+    if (!id) {
       console.log('Usage: delete <task-id>');
       break;
     }
 
-    const id = parseInt(idStr, 10);
-
     const result = deleteTask(id);
 
     if (result.status === 'success') {
-      console.log(`✓ Task "${result.data.name}" (${id}) deleted`);
+      console.log(`✓ Task ${chalk.bold(result.data.name)} (${id}) deleted`);
     } else {
       console.log(`Error: ${result.message}`);
     }
@@ -94,21 +96,19 @@ switch (command) {
   }
 
   case 'update': {
-    const idStr = process.argv[3];
+    const id = process.argv[3];
     const newName = process.argv[4];
 
-    if (!idStr || !newName) {
+    if (!id || !newName) {
       console.log('Usage: update <task-id> <new-name>');
       break;
     }
-
-    const id = parseInt(idStr, 10);
 
     const result = updateTask(id, { name: newName });
 
     // Use discriminated union to narrow the type
     if (result.status === 'success') {
-      console.log(`✓ Task updated: "${result.data.name}"`);
+      console.log(`✓ Task updated: ${chalk.bold(result.data.name)}`);
     } else {
       console.log(`Error: ${result.message}`);
     }
