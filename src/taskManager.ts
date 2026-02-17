@@ -4,7 +4,7 @@ import type { Task, TaskStatus, TaskResult } from './types/types';
 import type { TaskWithoutId, TasksByPriority } from './types/utility-types';
 import { isTask } from './narrowing';
 
-const FILE_PATH = './tasks.json';
+const FILE_PATH = process.env.TASKS_FILE_PATH || './tasks.json';
 
 const saveTasks = (tasks: Task[]): void => {
   writeFileSync(FILE_PATH, JSON.stringify(tasks, null, 2), 'utf-8');
