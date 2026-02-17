@@ -6,6 +6,22 @@ import type { TaskWithoutId, TasksByPriority } from './types/utility-types';
 
 const FILE_PATH = process.env.TASKS_FILE_PATH || './tasks.json';
 
+const getErrorMessage = (error: unknown): string => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  if (typeof error === 'string') {
+    return error;
+  }
+
+  if (error && typeof error === 'object' && 'message' in error) {
+    return String(error.message);
+  }
+
+  return 'Unknown error occurred';
+};
+
 const saveTasks = async (tasks: Task[]): Promise<void> => {
   await writeFile(FILE_PATH, JSON.stringify(tasks, null, 2), 'utf-8');
 };
@@ -20,7 +36,9 @@ const loadTasks = async (): Promise<Task[]> => {
     }
 
     return parsed.filter(isTask);
-  } catch {
+  } catch (error) {
+    const message = getErrorMessage(error);
+    console.error(`Failed to load tasks: ${message}`);
     return [];
   }
 };
@@ -34,19 +52,24 @@ const findTaskOrThrow = (tasks: Task[], id: string): Task => {
 };
 
 const createTask = async (taskInput: TaskWithoutId): Promise<Task> => {
-  const tasks = await loadTasks();
+  try {
+    const tasks = await loadTasks();
 
-  const newTask: Task = {
-    id: uuidv4(),
-    ...taskInput,
-    isComplete: false,
-    createdAt: new Date(),
-    status: 'pending',
-  };
+    const newTask: Task = {
+      id: uuidv4(),
+      ...taskInput,
+      isComplete: false,
+      createdAt: new Date(),
+      status: 'pending',
+    };
 
-  tasks.push(newTask);
-  await saveTasks(tasks);
-  return newTask;
+    tasks.push(newTask);
+    await saveTasks(tasks);
+    return newTask;
+  } catch (error) {
+    const message = getErrorMessage(error);
+    throw new Error(`Failed to create task: ${message}`);
+  }
 };
 
 const updateTask = async (
@@ -65,38 +88,50 @@ const updateTask = async (
   } catch (error) {
     return {
       status: 'error',
-      message: error instanceof Error ? error.message : 'Unknown error occurred',
+      message: getErrorMessage(error),
     };
   }
 };
 
 const deleteTask = async (id: string): Promise<TaskResult> => {
-  const tasks = await loadTasks();
-  const task = tasks.find((t) => t.id === id);
+  try {
+    const tasks = await loadTasks();
+    const task = tasks.find((t) => t.id === id);
 
-  if (!task) {
+    if (!task) {
+      return {
+        status: 'error',
+        message: `Task with id ${id} not found`,
+      };
+    }
+
+    const updatedTasks = tasks.filter((t) => t.id !== id);
+    await saveTasks(updatedTasks);
+
+    return {
+      status: 'success',
+      data: task,
+    };
+  } catch (error) {
     return {
       status: 'error',
-      message: `Task with id ${id} not found`,
+      message: getErrorMessage(error),
     };
   }
-
-  const updatedTasks = tasks.filter((t) => t.id !== id);
-  await saveTasks(updatedTasks);
-
-  return {
-    status: 'success',
-    data: task,
-  };
 };
 
 const toggleComplete = async (id: string): Promise<Task> => {
-  const tasks = await loadTasks();
-  const task = findTaskOrThrow(tasks, id);
-  task.isComplete = !task.isComplete;
-  task.status = task.isComplete ? 'completed' : 'pending';
-  await saveTasks(tasks);
-  return task;
+  try {
+    const tasks = await loadTasks();
+    const task = findTaskOrThrow(tasks, id);
+    task.isComplete = !task.isComplete;
+    task.status = task.isComplete ? 'completed' : 'pending';
+    await saveTasks(tasks);
+    return task;
+  } catch (error) {
+    const message = getErrorMessage(error);
+    throw new Error(`Failed to toggle task completion: ${message}`);
+  }
 };
 
 const listTasks = async (): Promise<Task[]> => {
@@ -128,6 +163,7 @@ export {
   deleteTask,
   filterByPriority,
   findTaskOrThrow,
+  getErrorMessage,
   getTasksByStatus,
   listTasks,
   loadTasks,
