@@ -24,7 +24,13 @@ switch (command) {
       break;
     }
 
-    const newTask = createTask(taskName, priority);
+    const newTask = createTask({
+      name: taskName,
+      priority: priority,
+      isComplete: false,
+      createdAt: new Date(),
+      status: 'pending',
+    });
     console.log(`✓ Task created: "${newTask.name}" (Priority: ${newTask.priority})`);
     break;
   }

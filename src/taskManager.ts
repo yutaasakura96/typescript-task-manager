@@ -1,32 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { Task, TaskStatus } from './types/types';
 import type { TaskWithoutId, TasksByPriority } from './types/utility-types';
+import { isTask } from './narrowing';
 
 const FILE_PATH = './tasks.json';
-
-const isValidTask = (task: unknown): task is Task => {
-  if (typeof task !== 'object' || task === null) return false;
-
-  const t = task as Record<string, unknown>;
-
-  if (
-    typeof t.id !== 'number' ||
-    typeof t.name !== 'string' ||
-    (t.priority !== 1 && t.priority !== 2 && t.priority !== 3) ||
-    typeof t.isComplete !== 'boolean' ||
-    (typeof t.createdAt !== 'string' && !(t.createdAt instanceof Date)) ||
-    typeof t.status !== 'string'
-  ) {
-    return false;
-  }
-
-  const validStatuses = ['pending', 'in-progress', 'completed'];
-  if (!validStatuses.includes(t.status)) {
-    return false;
-  }
-
-  return true;
-};
 
 const saveTasks = (tasks: Task[]): void => {
   writeFileSync(FILE_PATH, JSON.stringify(tasks, null, 2), 'utf-8');
@@ -41,8 +18,8 @@ const loadTasks = (): Task[] => {
       return [];
     }
 
-    // Validate each task and filter out invalid ones
-    return parsed.filter(isValidTask);
+    // Validate each task using type guard - much safer than casting with 'as'
+    return parsed.filter(isTask);
   } catch {
     return [];
   }
