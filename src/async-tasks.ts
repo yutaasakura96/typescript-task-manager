@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { v4 as uuidv4 } from 'uuid';
 import { isTask } from './narrowing';
 import type { Task, TaskResult, TaskStatus } from './types/types';
-import type { TaskWithoutId, TasksByPriority } from './types/utility-types';
+import type { TasksByPriority } from './types/utility-types';
 
 const FILE_PATH = process.env.TASKS_FILE_PATH || './tasks.json';
 
@@ -51,7 +51,7 @@ const findTaskOrThrow = (tasks: Task[], id: string): Task => {
   return task;
 };
 
-const createTask = async (taskInput: TaskWithoutId): Promise<Task> => {
+const createTask = async (taskInput: Pick<Task, 'name' | 'priority'>): Promise<Task> => {
   try {
     const tasks = await loadTasks();
 
@@ -158,12 +158,38 @@ const groupByPriority = (tasks: Task[]): TasksByPriority => {
   );
 };
 
+interface Settings {
+  theme?: string;
+  language?: string;
+  [key: string]: unknown;
+}
+
+const getTaskSummary = async (): Promise<[Task[], Settings]> => {
+  try {
+    const SETTINGS_PATH = './settings.json';
+
+    const [tasks, settingsData]: [Task[], string] = await Promise.all([
+      loadTasks(),
+      readFile(SETTINGS_PATH, 'utf-8'),
+    ]);
+
+    const settings: Settings = JSON.parse(settingsData);
+
+    return [tasks, settings];
+  } catch (error) {
+    const message = getErrorMessage(error);
+    console.error(`Failed to get task summary: ${message}`);
+    return [[], {}];
+  }
+};
+
 export {
   createTask,
   deleteTask,
   filterByPriority,
   findTaskOrThrow,
   getErrorMessage,
+  getTaskSummary,
   getTasksByStatus,
   listTasks,
   loadTasks,
